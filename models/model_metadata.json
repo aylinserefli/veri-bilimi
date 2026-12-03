@@ -1,0 +1,60 @@
+{
+    "best_model": "Random Forest",
+    "features": [
+        "lead_time",
+        "adults",
+        "children",
+        "babies",
+        "previous_cancellations",
+        "previous_bookings_not_canceled",
+        "is_repeated_guest",
+        "total_guests",
+        "total_nights",
+        "is_family",
+        "hotel",
+        "meal",
+        "country",
+        "market_segment",
+        "distribution_channel",
+        "reserved_room_type",
+        "arrival_month"
+    ],
+    "total_records": 118986,
+    "training_records": 95188,
+    "validation_records": 19038,
+    "test_records": 23798,
+    "validation_results": [
+        {
+            "model": "Dummy Classifier",
+            "accuracy": 0.62921525370312,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0,
+            "roc_auc": 0.5
+        },
+        {
+            "model": "Logistic Regression",
+            "accuracy": 0.767517596386175,
+            "precision": 0.7340444444444445,
+            "recall": 0.5849270434905794,
+            "f1_score": 0.6510564490696941,
+            "roc_auc": 0.8285328703802746
+        },
+        {
+            "model": "Random Forest",
+            "accuracy": 0.7971425569912806,
+            "precision": 0.8441334768568353,
+            "recall": 0.5554611134721632,
+            "f1_score": 0.6700273410799726,
+            "roc_auc": 0.8828003487379772
+        }
+    ],
+    "test_metrics": {
+        "model": "Random Forest",
+        "accuracy": 0.7976300529456257,
+        "precision": 0.8494679923251351,
+        "recall": 0.5519664513204126,
+        "f1_score": 0.6691398735916461,
+        "roc_auc": 0.8860326468781227
+    }
+}

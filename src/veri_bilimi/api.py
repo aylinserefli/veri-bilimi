@@ -4,6 +4,7 @@ from fastapi import Body, FastAPI, Query
 from sqlalchemy import text
 
 from veri_bilimi.db import engine
+from veri_bilimi.prediction_api import router
 from veri_bilimi.schemas import ProcessedBooking
 
 app = FastAPI(
@@ -107,3 +108,6 @@ def get_processed_count():
         count = connection.execute(query).scalar()
 
     return {"count": count}
+
+
+app.include_router(router)
