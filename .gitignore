@@ -13,10 +13,11 @@ wheels/
 
 # Data files
 *.csv
+!reports/*.csv
 
 # Tool caches
 .ruff_cache/
 
 # Postman local workspace
 .postman/
-postman/
+postman/globals/

@@ -176,6 +176,7 @@ def dashboard_page():
     st.plotly_chart(fig)
 
     st.caption("Aylik toplamlar farkli yillarin rezervasyonlarini birlikte gosterir.")
+    st.caption("Temmuz ve Agustos 3 yili, diger aylar 2 yili kapsar.")
 
 
 # 2. VERI ANALIZI
@@ -450,6 +451,10 @@ def models_page():
     st.info(
         "Model gecmis rezervasyon verileriyle egitilmistir. "
         "Tahminler kesin sonuc degildir."
+    )
+    st.warning(
+        "Veride birebir tekrar eden kayitlar vardir. "
+        "Bu nedenle test skorlari gercekten biraz iyimser olabilir."
     )
 
 

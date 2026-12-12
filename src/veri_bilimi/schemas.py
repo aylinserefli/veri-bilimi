@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -13,7 +14,7 @@ class ProcessedBooking(BaseModel):
 
 
 class PredictionRequest(BaseModel):
-    hotel: str
+    hotel: Literal["City Hotel", "Resort Hotel"]
     lead_time: int = Field(ge=0)
 
     adults: int = Field(ge=1)
@@ -30,8 +31,23 @@ class PredictionRequest(BaseModel):
 
     is_repeated_guest: int = Field(ge=0, le=1)
 
-    meal: str
-    country: str
-    market_segment: str
-    distribution_channel: str
-    reserved_room_type: str
+    meal: Literal["BB", "FB", "HB", "SC", "Undefined"]
+    country: str = Field(min_length=2, max_length=3)
+    market_segment: Literal[
+        "Aviation",
+        "Complementary",
+        "Corporate",
+        "Direct",
+        "Groups",
+        "Offline TA/TO",
+        "Online TA",
+        "Undefined",
+    ]
+    distribution_channel: Literal[
+        "Corporate",
+        "Direct",
+        "GDS",
+        "TA/TO",
+        "Undefined",
+    ]
+    reserved_room_type: Literal["A", "B", "C", "D", "E", "F", "G", "H", "L", "P"]
