@@ -1,7 +1,7 @@
 [project]
 name = "veri-bilimi"
 version = "0.1.0"
-description = "Add your description here"
+description = "Otel rezervasyon iptal analizi ve tahmin sistemi"
 readme = "README.md"
 authors = [
     { name = "Aylin", email = "aylin.serefli04@gmail.com" }
@@ -12,12 +12,14 @@ dependencies = [
     "joblib>=1.6.0",
     "matplotlib>=3.11.2",
     "pandas>=3.1.1",
+    "plotly>=7.2.0",
     "psycopg[binary]>=3.3.9",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
     "sqlalchemy>=2.1.9",
+    "streamlit>=1.68.0",
     "uvicorn>=0.55.0",
 ]
 
@@ -31,5 +33,9 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]

@@ -11,6 +11,21 @@ db_port = os.getenv("DB_PORT")
 db_user = os.getenv("DB_USER")
 db_password = os.getenv("DB_PASSWORD")
 
+missing = [
+    name
+    for name, value in {
+        "DB_NAME": db_name,
+        "DB_HOST": db_host,
+        "DB_PORT": db_port,
+        "DB_USER": db_user,
+        "DB_PASSWORD": db_password,
+    }.items()
+    if not value
+]
+
+if missing:
+    raise RuntimeError(f".env dosyasinda eksik degiskenler: {', '.join(missing)}")
+
 url = URL.create(
     drivername="postgresql+psycopg",
     username=db_user,
@@ -20,7 +35,7 @@ url = URL.create(
     database=db_name,
 )
 
-engine = create_engine(url)
+engine = create_engine(url, pool_pre_ping=True)
 
 if __name__ == "__main__":
     with engine.connect() as connection:
