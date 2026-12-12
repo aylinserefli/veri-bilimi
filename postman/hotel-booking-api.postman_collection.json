@@ -1,0 +1,346 @@
+{
+  "info": {
+    "name": "Hotel Booking API",
+    "description": "Hotel Booking Analytics API test koleksiyonu. Calistirmadan once API'yi baslatin: uv run uvicorn veri_bilimi.api:app --port 8000",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Saglik kontrolu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"status ok\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2 - Rezervasyon listesi (5 kayit)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"5 kayit geldi\", () => pm.expect(pm.response.json().count).to.eql(5));",
+              "pm.test(\"data bir liste\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/bookings?limit=5&offset=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bookings"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3 - Rezervasyon limit siniri (limit=5000 reddedilmeli)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/bookings?limit=5000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bookings"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4 - Model bilgisi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"En iyi model var\", () => pm.expect(pm.response.json().best_model).to.be.a(\"string\"));",
+              "pm.test(\"Test metrikleri var\", () => pm.expect(pm.response.json().test_metrics).to.have.property(\"roc_auc\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/models",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "models"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5 - Gecerli tahmin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Olasilik 0-1 arasinda\", () => pm.expect(r.cancellation_probability).to.be.within(0, 1));",
+              "pm.test(\"Risk seviyesi gecerli\", () => pm.expect([\"Dusuk\", \"Orta\", \"Yuksek\"]).to.include(r.risk_level));",
+              "pm.test(\"Tahmin ID var\", () => pm.expect(r.prediction_id).to.exist);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel\": \"City Hotel\",\n  \"lead_time\": 30,\n  \"adults\": 2,\n  \"children\": 0,\n  \"babies\": 0,\n  \"stays_in_weekend_nights\": 1,\n  \"stays_in_week_nights\": 2,\n  \"arrival_date\": \"2026-12-20\",\n  \"previous_cancellations\": 0,\n  \"previous_bookings_not_canceled\": 0,\n  \"is_repeated_guest\": 0,\n  \"meal\": \"BB\",\n  \"country\": \"PRT\",\n  \"market_segment\": \"Online TA\",\n  \"distribution_channel\": \"TA/TO\",\n  \"reserved_room_type\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6 - Gecersiz otel (422 beklenir)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel\": \"xyz\",\n  \"lead_time\": 30,\n  \"adults\": 2,\n  \"children\": 0,\n  \"babies\": 0,\n  \"stays_in_weekend_nights\": 1,\n  \"stays_in_week_nights\": 2,\n  \"arrival_date\": \"2026-12-20\",\n  \"previous_cancellations\": 0,\n  \"previous_bookings_not_canceled\": 0,\n  \"is_repeated_guest\": 0,\n  \"meal\": \"BB\",\n  \"country\": \"PRT\",\n  \"market_segment\": \"Online TA\",\n  \"distribution_channel\": \"TA/TO\",\n  \"reserved_room_type\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7 - Sifir yetiskin (422 beklenir)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel\": \"City Hotel\",\n  \"lead_time\": 30,\n  \"adults\": 0,\n  \"children\": 0,\n  \"babies\": 0,\n  \"stays_in_weekend_nights\": 1,\n  \"stays_in_week_nights\": 2,\n  \"arrival_date\": \"2026-12-20\",\n  \"previous_cancellations\": 0,\n  \"previous_bookings_not_canceled\": 0,\n  \"is_repeated_guest\": 0,\n  \"meal\": \"BB\",\n  \"country\": \"PRT\",\n  \"market_segment\": \"Online TA\",\n  \"distribution_channel\": \"TA/TO\",\n  \"reserved_room_type\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8 - Gecersiz ulke kodu (422 beklenir)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel\": \"City Hotel\",\n  \"lead_time\": 30,\n  \"adults\": 2,\n  \"children\": 0,\n  \"babies\": 0,\n  \"stays_in_weekend_nights\": 1,\n  \"stays_in_week_nights\": 2,\n  \"arrival_date\": \"2026-12-20\",\n  \"previous_cancellations\": 0,\n  \"previous_bookings_not_canceled\": 0,\n  \"is_repeated_guest\": 0,\n  \"meal\": \"BB\",\n  \"country\": \"PORTUGAL\",\n  \"market_segment\": \"Online TA\",\n  \"distribution_channel\": \"TA/TO\",\n  \"reserved_room_type\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9 - Tahmin gecmisi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Durum kodu 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Kayit var\", () => pm.expect(pm.response.json().data.length).to.be.above(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/predictions?limit=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predictions"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
