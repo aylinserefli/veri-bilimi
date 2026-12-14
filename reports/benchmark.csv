@@ -1,0 +1,7 @@
+test,yontem,olcum,aciklama
+Veri yukleme,Dogrudan SQL (pandas.read_sql),1.28 sn,"118986 satir, 3 denemenin medyani"
+Veri yukleme,FastAPI uzerinden (1000'erlik sayfalar),16.93 sn,"118986 satir, tek olcum"
+Indeks: lead_time >= 400 (secici sorgu),Indeksiz (Seq Scan),9.86 ms,5 denemenin medyani
+Indeks: lead_time >= 400 (secici sorgu),Indeksli (Bitmap Heap Scan),0.51 ms,5 denemenin medyani
+Indeks: country = 'PRT' (secici olmayan sorgu),Indeksiz (Seq Scan),19.23 ms,5 denemenin medyani
+Indeks: country = 'PRT' (secici olmayan sorgu),Indeksli (Bitmap Heap Scan),11.41 ms,5 denemenin medyani
