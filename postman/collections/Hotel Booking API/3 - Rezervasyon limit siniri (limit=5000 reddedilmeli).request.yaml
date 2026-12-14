@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/bookings?limit=5000"
+method: GET
+queryParams:
+  limit: "5000"
+scripts:
+  - type: afterResponse
+    code: pm.test("Durum kodu 422", () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 3000

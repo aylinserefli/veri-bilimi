@@ -1,0 +1,52 @@
+﻿x-db-env: &db-env
+  DB_NAME: veri_bilimi
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_USER: postgres
+  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD .env dosyasinda tanimlanmali}
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: veri_bilimi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD .env dosyasinda tanimlanmali}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - compose_pgdata:/var/lib/postgresql/data
+      - ./docker_dosyalari/docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./sql:/sql:ro
+      - ./data/otel_veri_seti:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d veri_bilimi"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment: *db-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      <<: *db-env
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  compose_pgdata:

@@ -1,0 +1,4 @@
+$kind: collection
+description: "Hotel Booking Analytics API test koleksiyonu. Calistirmadan once API'yi baslatin: uv run uvicorn veri_bilimi.api:app --port 8000"
+variables:
+  baseUrl: http://127.0.0.1:8000

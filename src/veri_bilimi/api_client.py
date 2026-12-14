@@ -1,8 +1,9 @@
+import os
+
 import pandas as pd
 import requests
 
-BASE_URL = "http://127.0.0.1:8000"
-
+BASE_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 def load_data_from_api():
     all_bookings = []
@@ -28,7 +29,6 @@ def load_data_from_api():
             break
 
         all_bookings.extend(bookings)
-
         offset += len(bookings)
 
         print(f"Alinan kayit sayisi: {len(all_bookings)}")
@@ -36,9 +36,7 @@ def load_data_from_api():
         if len(bookings) < limit:
             break
 
-    df = pd.DataFrame(all_bookings)
-
-    return df
+    return pd.DataFrame(all_bookings)
 
 
 if __name__ == "__main__":

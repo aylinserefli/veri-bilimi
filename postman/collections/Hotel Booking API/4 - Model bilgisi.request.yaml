@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/models"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Durum kodu 200", () => pm.response.to.have.status(200));
+      pm.test("En iyi model var", () => pm.expect(pm.response.json().best_model).to.be.a("string"));
+      pm.test("Test metrikleri var", () => pm.expect(pm.response.json().test_metrics).to.have.property("roc_auc"));
+    language: text/javascript
+order: 4000
